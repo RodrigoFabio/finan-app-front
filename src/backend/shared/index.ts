@@ -1,3 +1,7 @@
 export * from './types';
 export * from './errors';
-export * from './database';
+export * from './categories';
+export * from './schemas';
+// database.ts e env.ts são somente de servidor: importe-os pelo caminho
+// completo ('@/backend/shared/database') para não vazarem para o bundle do
+// cliente através deste barrel.
