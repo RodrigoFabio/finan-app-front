@@ -7,11 +7,10 @@ import type {
   Parcelamento,
   CreateParcelamentoDto,
   UpdateParcelamentoDto,
-  PaginatedParcelamentos,
 } from './parcelamentos.types';
 
 export const parcelamentosService = {
-  async list(): Promise<PaginatedParcelamentos> {
+  async list(): Promise<Parcelamento[]> {
     return parcelamentosRepository.findMany();
   },
 

@@ -8,11 +8,10 @@ import type {
   CreateAssinaturaDto,
   UpdateAssinaturaDto,
   GetAssinaturasQuery,
-  PaginatedAssinaturas,
 } from './assinaturas.types';
 
 export const assinaturasService = {
-  async list(query: GetAssinaturasQuery): Promise<PaginatedAssinaturas> {
+  async list(query: GetAssinaturasQuery = {}): Promise<Assinatura[]> {
     return assinaturasRepository.findMany(query);
   },
 
