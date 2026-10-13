@@ -1,0 +1,39 @@
+# Banco de dados local de desenvolvimento (somente infraestrutura: Postgres).
+# A criação das tabelas é responsabilidade do Prisma (`npm run db:push` /
+# `npm run db:migrate`), a partir de src/backend/prisma/schema.prisma.
+#
+# Uso:
+#   npm run db:up      # sobe o Postgres em background
+#   npm run db:push    # sincroniza o schema do Prisma -> tabelas
+#   npm run db:down    # para o container, MANTÉM os dados
+#
+# Container e volume têm os mesmos nomes do projeto finanbot-api original
+# (finanbot-postgres / finanbot_pgdata): é o mesmo banco de desenvolvimento.
+# Se o container já estiver rodando por lá, não é preciso subir de novo.
+#
+# Credenciais fixas apenas para desenvolvimento local. Para sobrescrever,
+# defina POSTGRES_USER/POSTGRES_PASSWORD/POSTGRES_DB/POSTGRES_PORT no
+# .env.local (e ajuste DATABASE_URL de acordo).
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: finanbot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-finanbot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finanbot}
+      POSTGRES_DB: ${POSTGRES_DB:-finanbot}
+    ports:
+      # Apenas localhost — não fica acessível pela rede.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - finanbot_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-finanbot} -d ${POSTGRES_DB:-finanbot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  finanbot_pgdata:
+    name: finanbot_pgdata
