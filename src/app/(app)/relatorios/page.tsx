@@ -4,8 +4,8 @@ import { useState, useMemo } from 'react';
 import { Input, Button } from '@/components/ui';
 import { ResumoCards } from './_components/resumo-cards';
 import { GraficoBarras } from './_components/grafico-barras';
-import { getResumoFinanceiro, getTransacoesPorPeriodo } from '@/services/Relatorios/relatorios.service';
-import type { Transacao } from '@/services/Relatorios/relatorios.types';
+import { relatoriosService } from '@/backend/modules/relatorios';
+import type { Transacao } from '@/backend/modules/relatorios';
 import { cn } from '@/utils/cn';
 
 const fmt = (val: number) =>
@@ -21,8 +21,8 @@ export default function RelatoriosPage() {
   const handleApply = async () => {
     setLoading(true);
     try {
-      const resumoData = await getResumoFinanceiro({ startDate, endDate });
-      const transacoesData = await getTransacoesPorPeriodo({ startDate, endDate });
+      const resumoData = await relatoriosService.getResumoFinanceiro({ startDate, endDate });
+      const transacoesData = await relatoriosService.getTransacoesPorPeriodo({ startDate, endDate });
       setResumo(resumoData);
       setTransacoes(transacoesData.data);
     } catch (error) {

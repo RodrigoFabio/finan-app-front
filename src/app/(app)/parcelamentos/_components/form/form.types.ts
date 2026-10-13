@@ -1,4 +1,4 @@
-import type { Parcelamento } from '@/services/Parcelamentos/parcelamentos.types';
+import type { Parcelamento } from '@/backend/modules/parcelamentos';
 
 export interface FormParcelamentoProps {
   parcelamento?: Parcelamento;

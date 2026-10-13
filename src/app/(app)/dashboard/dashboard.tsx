@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { getDashboardData, type DashboardData } from '@/services/Dashboard/dashboard.service';
+import { dashboardService, type DashboardData } from '@/backend/modules/dashboard';
+import { useAuth } from '@/contexts/AuthContext';
 import { KpiCard } from '@/app/_components/KpiCard/KpiCard';
 import { Button, IconPlus, IconTrendingUp, IconTrendingDown, IconWallet, IconCalendar } from '@/components/ui';
 import { ROUTES } from '@/constants/routes';
@@ -41,13 +42,15 @@ export default function DashboardPageContent() {
   const [data, setData] = useState<DashboardData>(EMPTY);
   const [loading, setLoading] = useState(true);
   const withMinimumDelay = useMinimumDelay(1000);
+  const { user } = useAuth();
 
   useEffect(() => {
-    withMinimumDelay(getDashboardData())
+    if (!user) return;
+    withMinimumDelay(dashboardService.getDashboardData(user.id))
       .then(setData)
       .catch(() => { /* 401 já tratado pelo interceptor do axios */ })
       .finally(() => setLoading(false));
-  }, []);
+  }, [user]);
 
   const {
     totalReceitas,

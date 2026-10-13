@@ -1,4 +1,4 @@
-import type { Assinatura } from '@/services/Assinaturas/assinaturas.types';
+import type { Assinatura } from '@/backend/modules/assinaturas';
 
 export interface FormAssinaturaProps {
   assinatura?: Assinatura;

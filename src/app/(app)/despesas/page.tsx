@@ -4,8 +4,8 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ListLayout } from '@/layouts';
 import { Button, IconPlus } from '@/components/ui';
-import { getDespesas } from '@/services/Despesas/despesas.service';
-import { Despesa, ListDespesasQuery } from '@/services/Despesas/despesas.types';
+import { despesasService } from '@/backend/modules/despesas';
+import { Despesa, ListDespesasQuery } from '@/backend/modules/despesas';
 import { useMinimumDelay } from '@/hooks/useMinimumDelay';
 import Filter from './_components/Filter';
 import DespesaCard from './_components/DespesaCard';
@@ -28,7 +28,7 @@ function DespesasContent() {
     if (category) query.category = Number(category);
 
     setLoading(true);
-    withMinimumDelay(getDespesas(query))
+    withMinimumDelay(despesasService.list(query))
       .then((result) => setDespesas(result.items))
       .finally(() => setLoading(false));
   }, [searchParams]);

@@ -5,7 +5,7 @@
 
 import { ColumnConfig } from '@/components/data-display/DataTable/DataTable.types';
 import { formatCurrency, formatDate } from '@/components/data-display/DataTable/table-utils';
-import type { Receita } from '@/services/Receitas/receitas.types';
+import type { Receita } from '@/backend/modules/receitas';
 import { ROUTES, parseRoute } from '@/constants/routes';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
