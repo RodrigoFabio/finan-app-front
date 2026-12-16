@@ -36,3 +36,35 @@ export function validateCategory(type: number, category: number): boolean {
   if (type === TransactionType.INCOME) return INCOME_VALUES.includes(category);
   return false;
 }
+
+export const EXPENSE_LABELS: Record<ExpenseCategory, string> = {
+  [ExpenseCategory.ALIMENTACAO]: 'Alimentação',
+  [ExpenseCategory.SAUDE]: 'Saúde',
+  [ExpenseCategory.COMBUSTIVEL]: 'Combustível',
+  [ExpenseCategory.FARMACIA]: 'Farmácia',
+  [ExpenseCategory.TRANSPORTE]: 'Transporte',
+  [ExpenseCategory.MORADIA]: 'Moradia',
+  [ExpenseCategory.LAZER]: 'Lazer',
+  [ExpenseCategory.EDUCACAO]: 'Educação',
+  [ExpenseCategory.ACESSORIOS]: 'Acessórios',
+  [ExpenseCategory.ROUPAS]: 'Roupas',
+  [ExpenseCategory.OUTROS]: 'Outros',
+};
+
+export const INCOME_LABELS: Record<IncomeCategory, string> = {
+  [IncomeCategory.SALARIO_FIXO]: 'Salário Fixo',
+  [IncomeCategory.RENDA_EXTRA]: 'Renda Extra',
+  [IncomeCategory.DIVIDENDOS]: 'Dividendos',
+  [IncomeCategory.BONUS]: 'Bônus',
+  [IncomeCategory.OUTROS]: 'Outros',
+};
+
+export function getCategoryLabel(type: number, category: number): string {
+  if (type === TransactionType.EXPENSE && category in EXPENSE_LABELS) {
+    return EXPENSE_LABELS[category as ExpenseCategory];
+  }
+  if (type === TransactionType.INCOME && category in INCOME_LABELS) {
+    return INCOME_LABELS[category as IncomeCategory];
+  }
+  return 'Outros';
+}

@@ -7,6 +7,7 @@
 // `shared/`: importe de '@/backend/shared/database' explicitamente, nunca a
 // partir de um client component.
 
+import 'server-only';
 import { PrismaClient } from '@prisma/client';
 import { getEnv } from './env';
 

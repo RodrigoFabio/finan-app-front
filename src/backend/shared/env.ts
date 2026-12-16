@@ -1,6 +1,6 @@
 // Variáveis de ambiente do backend, validadas com zod.
 // A validação é feita sob demanda (e não no import) para que o build do
-// Next.js não dependa de DATABASE_URL estar definida.
+// Next.js não dependa das variáveis estarem definidas.
 
 import { z } from 'zod';
 
@@ -9,6 +9,10 @@ const envSchema = z.object({
   DATABASE_URL: z
     .string('DATABASE_URL é obrigatória')
     .regex(/^postgres(ql)?:\/\//, 'DATABASE_URL deve ser uma URL postgresql://'),
+  JWT_SECRET: z.string('JWT_SECRET é obrigatória').min(16, 'JWT_SECRET deve ter ao menos 16 caracteres'),
+  JWT_REFRESH_SECRET: z
+    .string('JWT_REFRESH_SECRET é obrigatória')
+    .min(16, 'JWT_REFRESH_SECRET deve ter ao menos 16 caracteres'),
 });
 
 export type Env = z.infer<typeof envSchema>;
