@@ -1,7 +1,8 @@
 // Service do módulo Assinaturas.
-// Orquestra o repositório e concentrará a regra de negócio.
-// TODO: implementar a regra de negócio. Por ora, apenas delega ao repositório.
+// A assinatura guarda apenas a definição da cobrança recorrente: nada aqui
+// gera transações a partir de billingDay.
 
+import { NotFoundError } from '@/backend/shared/errors';
 import { assinaturasRepository } from './assinaturas.repository';
 import type {
   Assinatura,
@@ -11,23 +12,31 @@ import type {
 } from './assinaturas.types';
 
 export const assinaturasService = {
-  async list(query: GetAssinaturasQuery = {}): Promise<Assinatura[]> {
-    return assinaturasRepository.findMany(query);
+  async list(userId: string, query: GetAssinaturasQuery = {}): Promise<Assinatura[]> {
+    const isActive = query.isActive === undefined ? undefined : query.isActive === 'true';
+    return assinaturasRepository.findMany(userId, isActive);
   },
 
-  async getById(id: string): Promise<Assinatura | null> {
-    return assinaturasRepository.findById(id);
+  // Único ponto que confere se a assinatura pertence ao usuário.
+  async getById(userId: string, id: string): Promise<Assinatura> {
+    const assinatura = await assinaturasRepository.findById(id);
+    if (!assinatura || assinatura.userId !== userId) {
+      throw new NotFoundError('Assinatura', id);
+    }
+    return assinatura;
   },
 
-  async create(data: CreateAssinaturaDto & { userId: string }): Promise<Assinatura> {
-    return assinaturasRepository.create(data);
+  async create(userId: string, data: CreateAssinaturaDto): Promise<Assinatura> {
+    return assinaturasRepository.create(userId, data);
   },
 
-  async update(id: string, data: UpdateAssinaturaDto): Promise<Assinatura> {
+  async update(userId: string, id: string, data: UpdateAssinaturaDto): Promise<Assinatura> {
+    await this.getById(userId, id);
     return assinaturasRepository.update(id, data);
   },
 
-  async remove(id: string): Promise<void> {
-    return assinaturasRepository.delete(id);
+  async remove(userId: string, id: string): Promise<void> {
+    await this.getById(userId, id);
+    await assinaturasRepository.delete(id);
   },
 };

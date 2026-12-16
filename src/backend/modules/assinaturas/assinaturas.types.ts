@@ -1,5 +1,4 @@
 // Tipos do módulo Assinaturas (backend)
-// Espelha src/services/Assinaturas/assinaturas.types.ts para manter o mesmo contrato.
 
 export interface Assinatura {
   id: string;
@@ -33,12 +32,4 @@ export interface UpdateAssinaturaDto {
 
 export interface GetAssinaturasQuery {
   isActive?: string;
-}
-
-export interface PaginatedAssinaturas {
-  data: Assinatura[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
 }
