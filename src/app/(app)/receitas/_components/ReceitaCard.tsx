@@ -1,4 +1,4 @@
-import { Receita } from '@/services/Receitas/receitas.types';
+import { Receita } from '@/backend/modules/receitas';
 import { IconPencil } from '@/components/ui';
 
 const fmt = (val: number) =>

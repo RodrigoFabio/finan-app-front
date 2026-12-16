@@ -5,8 +5,8 @@ import { useParams } from 'next/navigation';
 import { FormLayout } from '@/layouts';
 import { ROUTES } from '@/constants/routes';
 import { FormAssinatura } from '../../_components/form';
-import { getAssinaturaById } from '@/services/Assinaturas/assinaturas.service';
-import type { Assinatura } from '@/services/Assinaturas/assinaturas.types';
+import { assinaturasService } from '@/backend/modules/assinaturas';
+import type { Assinatura } from '@/backend/modules/assinaturas';
 
 export default function EditarAssinaturaPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,7 +17,7 @@ export default function EditarAssinaturaPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const data = await getAssinaturaById(id);
+        const data = await assinaturasService.getById(id);
         if (data) {
           setAssinatura(data);
         } else {

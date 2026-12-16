@@ -5,8 +5,8 @@ import { useParams } from 'next/navigation';
 import { FormLayout } from '@/layouts';
 import { ROUTES } from '@/constants/routes';
 import { FormParcelamento } from '../../_components/form';
-import { getParcelamentoById } from '@/services/Parcelamentos/parcelamentos.service';
-import type { Parcelamento } from '@/services/Parcelamentos/parcelamentos.types';
+import { parcelamentosService } from '@/backend/modules/parcelamentos';
+import type { Parcelamento } from '@/backend/modules/parcelamentos';
 
 export default function EditarParcelamentoPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,7 +17,7 @@ export default function EditarParcelamentoPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const data = await getParcelamentoById(id);
+        const data = await parcelamentosService.getById(id);
         if (data) {
           setParcelamento(data);
         } else {

@@ -4,8 +4,8 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ListLayout } from '@/layouts';
 import { Button, IconPlus } from '@/components/ui';
-import { getParcelamentos, cancelarParcelamento } from '@/services/Parcelamentos/parcelamentos.service';
-import { Parcelamento } from '@/services/Parcelamentos/parcelamentos.types';
+import { parcelamentosService } from '@/backend/modules/parcelamentos';
+import { Parcelamento } from '@/backend/modules/parcelamentos';
 import { useMinimumDelay } from '@/hooks/useMinimumDelay';
 import Filter from './_components/Filter';
 import ParcelamentoCard from './_components/ParcelamentoCard';
@@ -20,7 +20,7 @@ function ParcelamentosContent() {
 
   useEffect(() => {
     setLoading(true);
-    withMinimumDelay(getParcelamentos())
+    withMinimumDelay(parcelamentosService.list())
       .then((data) => {
         const status = searchParams.get('status');
         const startDate = searchParams.get('startDate');
@@ -36,7 +36,7 @@ function ParcelamentosContent() {
 
   async function handleCancelar(id: string) {
     if (!window.confirm('Tem certeza que deseja cancelar este parcelamento?')) return;
-    await cancelarParcelamento(id);
+    await parcelamentosService.cancel(id);
     setParcelamentos((prev) =>
       prev.map((p) => (p.id === id ? { ...p, status: 'cancelled' as const } : p))
     );

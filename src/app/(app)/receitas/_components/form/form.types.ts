@@ -1,4 +1,4 @@
-import type { Receita } from '@/services/Receitas/receitas.types';
+import type { Receita } from '@/backend/modules/receitas';
 
 export interface FormReceitaProps {
   receita?: Receita;

@@ -6,12 +6,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { InputControlled, SelectControlled } from '@/components/ui/controlled';
 import DatePickerControlled from '@/app/_components/DatePickerControlled';
 import FormActions from '@/app/_components/FormActions';
-import { createDespesa, updateDespesa } from '@/services/Despesas/despesas.service';
+import { despesasService } from '@/backend/modules/despesas';
+import { UnauthorizedError } from '@/backend/shared';
+import { useAuth } from '@/contexts/AuthContext';
 import { DespesaSchema, type DespesaFormValues, despesaCategorias } from './formSchema';
 import type { FormDespesaProps } from './form.types';
 
 export default function FormDespesa({ despesa, isEditMode = false }: FormDespesaProps) {
   const router = useRouter();
+  const { user } = useAuth();
 
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<DespesaFormValues>({
     resolver: zodResolver(DespesaSchema) as Resolver<DespesaFormValues>,
@@ -39,9 +42,10 @@ export default function FormDespesa({ despesa, isEditMode = false }: FormDespesa
     const payload = { ...base, ...(notes ? { notes } : {}) };
 
     if (isEditMode && despesa) {
-      await updateDespesa(despesa.id, payload);
+      await despesasService.update(despesa.id, payload);
     } else {
-      await createDespesa({ ...payload, type: 1 });
+      if (!user) throw new UnauthorizedError();
+      await despesasService.create({ ...payload, type: 1, userId: user.id });
     }
     router.push('/despesas');
   };

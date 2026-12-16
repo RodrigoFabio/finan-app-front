@@ -2,8 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import * as authService from '@/services/auth.service';
-import type { LoginDto, RegisterDto } from '@/types/api';
+import * as authActions from '@/backend/modules/auth/auth.actions';
+import type { AuthActionResult, AuthResponse, LoginDto, RegisterDto } from '@/backend/modules/auth/auth.types';
 
 interface AuthUser {
   id: string;
@@ -34,7 +34,7 @@ function saveSession(accessToken: string, refreshToken: string, user: AuthUser) 
   localStorage.setItem(KEYS.USER, JSON.stringify(user));
   // Cookie de sessão para o middleware proteger rotas
   document.cookie = `auth-session=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Strict`;
-  // Cookie com o token para Server Components conseguirem chamar a API
+  // Cookie com o token: é por ele que as server actions identificam o usuário
   document.cookie = `accessToken=${accessToken}; path=/; max-age=${60 * 15}; SameSite=Strict`;
 }
 
@@ -44,6 +44,11 @@ function clearSession() {
   localStorage.removeItem(KEYS.USER);
   document.cookie = 'auth-session=; path=/; max-age=0';
   document.cookie = 'accessToken=; path=/; max-age=0';
+}
+
+function unwrap(result: AuthActionResult): AuthResponse {
+  if (!result.ok) throw new Error(result.error);
+  return result.data;
 }
 
 // Lê a sessão do localStorage de forma síncrona (só roda no cliente)
@@ -77,14 +82,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   const login = useCallback(async (data: LoginDto) => {
-    const response = await authService.login(data);
+    const response = unwrap(await authActions.login(data));
     saveSession(response.accessToken, response.refreshToken, response.user);
     setUser(response.user);
     router.push('/dashboard');
   }, [router]);
 
   const register = useCallback(async (data: RegisterDto) => {
-    const response = await authService.register(data);
+    const response = unwrap(await authActions.register(data));
     saveSession(response.accessToken, response.refreshToken, response.user);
     setUser(response.user);
     router.push('/dashboard');
@@ -94,7 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const refreshToken = localStorage.getItem(KEYS.REFRESH_TOKEN);
       if (refreshToken) {
-        await authService.logout({ refreshToken });
+        await authActions.logout({ refreshToken });
       }
     } catch {
       // Continua o logout mesmo que a chamada à API falhe

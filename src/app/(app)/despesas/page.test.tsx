@@ -11,8 +11,8 @@ vi.mock('next/navigation', () => ({
   useSearchParams: useSearchParamsMock,
 }));
 
-vi.mock('@/services/Despesas/despesas.service', () => ({
-  getDespesas: getDespesasMock,
+vi.mock('@/backend/modules/despesas', () => ({
+  despesasService: { list: getDespesasMock },
 }));
 
 import { render, screen } from '@testing-library/react';
