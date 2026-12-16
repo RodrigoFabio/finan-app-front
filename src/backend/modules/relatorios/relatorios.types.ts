@@ -1,5 +1,4 @@
 // Tipos do módulo Relatórios (backend)
-// Espelha src/services/Relatorios/relatorios.types.ts para manter o mesmo contrato.
 
 export interface Transacao {
   id: string;
