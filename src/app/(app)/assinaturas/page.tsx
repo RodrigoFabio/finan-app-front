@@ -4,8 +4,8 @@ import { Suspense, useEffect, useState, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ListLayout } from '@/layouts';
 import { Button, IconPlus, Skeleton } from '@/components/ui';
-import { assinaturasService } from '@/backend/modules/assinaturas';
-import { Assinatura } from '@/backend/modules/assinaturas';
+import { listAssinaturas } from '@/backend/modules/assinaturas/assinaturas.actions';
+import type { Assinatura } from '@/backend/modules/assinaturas/assinaturas.types';
 import { useMinimumDelay } from '@/hooks/useMinimumDelay';
 import Filter from './_components/Filter';
 import AssinaturaCard from './_components/AssinaturaCard';
@@ -23,7 +23,7 @@ function AssinaturasContent() {
 
   useEffect(() => {
     setLoading(true);
-    withMinimumDelay(assinaturasService.list())
+    withMinimumDelay(listAssinaturas())
       .then((data) => {
         const isActiveParam = searchParams.get('isActive');
         const typeParam = searchParams.get('type');

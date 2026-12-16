@@ -1,5 +1,4 @@
 // Tipos do módulo Dashboard (backend)
-// Espelha src/services/Dashboard/dashboard.service.ts para manter o mesmo contrato.
 
 export interface ReceitaResumo {
   id: string;

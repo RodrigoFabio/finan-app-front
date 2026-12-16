@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { dashboardService, type DashboardData } from '@/backend/modules/dashboard';
-import { useAuth } from '@/contexts/AuthContext';
+import { getDashboardData } from '@/backend/modules/dashboard/dashboard.actions';
+import type { DashboardData } from '@/backend/modules/dashboard/dashboard.types';
 import { KpiCard } from '@/app/_components/KpiCard/KpiCard';
 import { Button, IconPlus, IconTrendingUp, IconTrendingDown, IconWallet, IconCalendar } from '@/components/ui';
 import { ROUTES } from '@/constants/routes';
@@ -18,11 +18,11 @@ const fmtDate = (val: string) =>
   new Date(val + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
 
 const categoryColors: Record<string, string> = {
-  'Salário':       'bg-success-100 text-success-700',
-  'Freelance':     'bg-primary-100 text-primary-700',
-  'Investimentos': 'bg-info-100 text-info-700',
-  'Renda extra':   'bg-warning-100 text-warning-700',
-  'Outros':        'bg-neutral-100 text-neutral-600',
+  'Salário Fixo': 'bg-success-100 text-success-700',
+  'Renda Extra':  'bg-primary-100 text-primary-700',
+  'Dividendos':   'bg-info-100 text-info-700',
+  'Bônus':        'bg-warning-100 text-warning-700',
+  'Outros':       'bg-neutral-100 text-neutral-600',
 };
 
 const EMPTY: DashboardData = {
@@ -42,15 +42,13 @@ export default function DashboardPageContent() {
   const [data, setData] = useState<DashboardData>(EMPTY);
   const [loading, setLoading] = useState(true);
   const withMinimumDelay = useMinimumDelay(1000);
-  const { user } = useAuth();
 
   useEffect(() => {
-    if (!user) return;
-    withMinimumDelay(dashboardService.getDashboardData(user.id))
+    withMinimumDelay(getDashboardData())
       .then(setData)
-      .catch(() => { /* 401 já tratado pelo interceptor do axios */ })
+      .catch(() => { /* sessão expirada já redireciona para o login */ })
       .finally(() => setLoading(false));
-  }, [user]);
+  }, []);
 
   const {
     totalReceitas,

@@ -1,6 +1,5 @@
 // Tipos do módulo Despesas (backend)
 // Despesa é uma Transaction de saída (type=1 — TransactionType.EXPENSE)
-// Espelha src/services/Despesas/despesas.types.ts para manter o mesmo contrato.
 
 export interface Despesa {
   id: string;

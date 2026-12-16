@@ -1,4 +1,4 @@
-import { Assinatura } from '@/backend/modules/assinaturas';
+import type { Assinatura } from '@/backend/modules/assinaturas/assinaturas.types';
 import { AssinaturaStatusBadge } from './assinatura-status-badge';
 import { IconPencil } from '@/components/ui';
 

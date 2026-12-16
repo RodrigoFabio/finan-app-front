@@ -6,16 +6,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { InputControlled, SelectControlled } from '@/components/ui/controlled';
 import DatePickerControlled from '@/app/_components/DatePickerControlled';
 import FormActions from '@/app/_components/FormActions';
-import { parcelamentosService } from '@/backend/modules/parcelamentos';
-import { UnauthorizedError } from '@/backend/shared';
-import { useAuth } from '@/contexts/AuthContext';
+import { createParcelamento, updateParcelamento } from '@/backend/modules/parcelamentos/parcelamentos.actions';
 import { ParcelamentoSchema, type ParcelamentoFormValues, parcelamentoCategorias } from './formSchema';
 import type { FormParcelamentoProps } from './form.types';
 import InstallmentEstimate from './InstallmentEstimate';
 
 export default function FormParcelamento({ parcelamento, isEditMode = false }: FormParcelamentoProps) {
   const router = useRouter();
-  const { user } = useAuth();
 
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<ParcelamentoFormValues>({
     resolver: zodResolver(ParcelamentoSchema) as Resolver<ParcelamentoFormValues>,
@@ -43,10 +40,9 @@ export default function FormParcelamento({ parcelamento, isEditMode = false }: F
 
   const onSubmit = async (data: ParcelamentoFormValues) => {
     if (isEditMode && parcelamento) {
-      await parcelamentosService.update(parcelamento.id, data);
+      await updateParcelamento(parcelamento.id, data);
     } else {
-      if (!user) throw new UnauthorizedError();
-      await parcelamentosService.create({ ...data, userId: user.id });
+      await createParcelamento(data);
     }
     router.push('/parcelamentos');
   };

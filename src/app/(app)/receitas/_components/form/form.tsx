@@ -6,15 +6,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { InputControlled, SelectControlled } from '@/components/ui/controlled';
 import DatePickerControlled from '@/app/_components/DatePickerControlled';
 import FormActions from '@/app/_components/FormActions';
-import { receitasService } from '@/backend/modules/receitas';
-import { UnauthorizedError } from '@/backend/shared';
-import { useAuth } from '@/contexts/AuthContext';
+import { createReceita, updateReceita } from '@/backend/modules/receitas/receitas.actions';
 import { ReceitaSchema, ReceitaFormValues, receitaCategorias } from './formSchema';
 import type { FormReceitaProps } from './form.types';
 
 export default function FormReceita({ receita, isEditMode = false }: FormReceitaProps) {
   const router = useRouter();
-  const { user } = useAuth();
 
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<ReceitaFormValues>({
     resolver: zodResolver(ReceitaSchema) as Resolver<ReceitaFormValues>,
@@ -43,10 +40,9 @@ export default function FormReceita({ receita, isEditMode = false }: FormReceita
     const payload = { ...base, ...(notes ? { notes } : {}) };
 
     if (isEditMode && receita) {
-      await receitasService.update(receita.id, payload);
+      await updateReceita(receita.id, payload);
     } else {
-      if (!user) throw new UnauthorizedError();
-      await receitasService.create({ ...payload, type: 2, userId: user.id });
+      await createReceita({ ...payload, type: 2 });
     }
 
     router.push('/receitas');

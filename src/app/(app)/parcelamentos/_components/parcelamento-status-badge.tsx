@@ -28,7 +28,7 @@ const statusConfig: PropsConfig[] = [
 ];
 
 export function ParcelamentoStatusBadge({status}:{status:string} ){
-  const config = statusConfig.find(x => x.status = status)
+  const config = statusConfig.find(x => x.status === status)
   console.log(config)
   return (
     <span

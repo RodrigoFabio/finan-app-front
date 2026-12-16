@@ -1,4 +1,4 @@
-import type { Despesa } from '@/backend/modules/despesas';
+import type { Despesa } from '@/backend/modules/despesas/despesas.types';
 
 export interface FormDespesaProps {
   despesa?: Despesa;

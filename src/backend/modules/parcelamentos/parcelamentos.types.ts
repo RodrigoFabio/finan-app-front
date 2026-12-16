@@ -1,5 +1,6 @@
 // Tipos do módulo Parcelamentos (backend)
-// Espelha src/services/Parcelamentos/parcelamentos.types.ts para manter o mesmo contrato.
+
+export type ParcelamentoStatus = 'active' | 'completed' | 'cancelled';
 
 export interface Parcelamento {
   id: string;
@@ -9,7 +10,7 @@ export interface Parcelamento {
   totalInstallments: number;
   startDate: string;
   category: number;
-  status: string;
+  status: ParcelamentoStatus;
   createdAt: string;
   updatedAt: string;
 }
@@ -30,10 +31,9 @@ export interface UpdateParcelamentoDto {
   category?: number;
 }
 
-export interface PaginatedParcelamentos {
-  data: Parcelamento[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
+// Uma parcela gerada a partir do parcelamento (vira uma despesa).
+export interface ParcelaGerada {
+  description: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
 }

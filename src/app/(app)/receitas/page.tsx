@@ -4,8 +4,8 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ListLayout } from '@/layouts';
 import { Button, IconPlus } from '@/components/ui';
-import { receitasService } from '@/backend/modules/receitas';
-import { Receita, ListReceitasQuery } from '@/backend/modules/receitas';
+import { listReceitas } from '@/backend/modules/receitas/receitas.actions';
+import type { Receita, ListReceitasQuery } from '@/backend/modules/receitas/receitas.types';
 import { useMinimumDelay } from '@/hooks/useMinimumDelay';
 import Filter from './_components/Filter';
 import ReceitaCard from './_components/ReceitaCard';
@@ -28,7 +28,7 @@ function ReceitasContent() {
     if (category) query.category = Number(category);
 
     setLoading(true);
-    withMinimumDelay(receitasService.list(query))
+    withMinimumDelay(listReceitas(query))
       .then((result) => setReceitas(result.items))
       .finally(() => setLoading(false));
   }, [searchParams]);

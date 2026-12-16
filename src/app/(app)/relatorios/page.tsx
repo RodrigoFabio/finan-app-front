@@ -4,9 +4,12 @@ import { useState, useMemo } from 'react';
 import { Input, Button } from '@/components/ui';
 import { ResumoCards } from './_components/resumo-cards';
 import { GraficoBarras } from './_components/grafico-barras';
-import { relatoriosService } from '@/backend/modules/relatorios';
-import type { Transacao } from '@/backend/modules/relatorios';
+import { getResumoFinanceiro, getTransacoesPorPeriodo } from '@/backend/modules/relatorios/relatorios.actions';
+import type { ResumoFinanceiro, Transacao } from '@/backend/modules/relatorios/relatorios.types';
 import { cn } from '@/utils/cn';
+
+// TransactionType.INCOME no backend
+const TIPO_RECEITA = 2;
 
 const fmt = (val: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
@@ -14,15 +17,15 @@ const fmt = (val: number) =>
 export default function RelatoriosPage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [resumo, setResumo] = useState<any>(null);
+  const [resumo, setResumo] = useState<ResumoFinanceiro | null>(null);
   const [transacoes, setTransacoes] = useState<Transacao[]>([]);
   const [loading, setLoading] = useState(false);
 
   const handleApply = async () => {
     setLoading(true);
     try {
-      const resumoData = await relatoriosService.getResumoFinanceiro({ startDate, endDate });
-      const transacoesData = await relatoriosService.getTransacoesPorPeriodo({ startDate, endDate });
+      const resumoData = await getResumoFinanceiro({ startDate, endDate });
+      const transacoesData = await getTransacoesPorPeriodo({ startDate, endDate });
       setResumo(resumoData);
       setTransacoes(transacoesData.data);
     } catch (error) {
@@ -46,7 +49,7 @@ export default function RelatoriosPage() {
         mesesMap[mesKey] = { receitas: 0, despesas: 0 };
       }
 
-      if (t.type === 1) {
+      if (t.type === TIPO_RECEITA) {
         mesesMap[mesKey].receitas += t.amount;
       } else {
         mesesMap[mesKey].despesas += t.amount;
@@ -164,19 +167,19 @@ export default function RelatoriosPage() {
                       <span
                         className={cn(
                           'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ring-1 ring-inset',
-                          t.type === 1
+                          t.type === TIPO_RECEITA
                             ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
                             : 'bg-rose-50 text-rose-700 ring-rose-200'
                         )}
                       >
-                        {t.type === 1 ? 'Receita' : 'Despesa'}
+                        {t.type === TIPO_RECEITA ? 'Receita' : 'Despesa'}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-sm text-neutral-700">{t.description}</td>
                     <td
                       className={cn(
                         'px-4 py-3 text-sm font-semibold text-right',
-                        t.type === 1 ? 'text-emerald-600' : 'text-rose-600'
+                        t.type === TIPO_RECEITA ? 'text-emerald-600' : 'text-rose-600'
                       )}
                     >
                       {fmt(t.amount)}
