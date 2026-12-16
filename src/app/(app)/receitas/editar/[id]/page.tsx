@@ -5,8 +5,8 @@ import { useParams } from 'next/navigation';
 import { FormLayout } from '@/layouts';
 import { ROUTES } from '@/constants/routes';
 import { FormReceita } from '../../_components/form';
-import { receitasService } from '@/backend/modules/receitas';
-import type { Receita } from '@/backend/modules/receitas';
+import { getReceitaById } from '@/backend/modules/receitas/receitas.actions';
+import type { Receita } from '@/backend/modules/receitas/receitas.types';
 
 export default function EditarReceitaPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,7 +17,7 @@ export default function EditarReceitaPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const data = await receitasService.getById(id);
+        const data = await getReceitaById(id);
         if (data) {
           setReceita(data);
         } else {

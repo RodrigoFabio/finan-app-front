@@ -1,12 +1,7 @@
 "use client";
 
 import { cn } from '@/utils/cn';
-
-interface ResumoFinanceiro {
-  totalReceitas: number;
-  totalDespesas: number;
-  saldo: number;
-}
+import type { ResumoFinanceiro } from '@/backend/modules/relatorios/relatorios.types';
 
 interface Props {
   resumo: ResumoFinanceiro | null;
@@ -52,7 +47,7 @@ export function ResumoCards({ resumo }: Props) {
           </div>
         </div>
         <p className="text-sm font-medium text-neutral-500 mb-1">Receitas</p>
-        <p className="text-2xl font-bold text-emerald-600">{fmt(resumo.totalReceitas)}</p>
+        <p className="text-2xl font-bold text-emerald-600">{fmt(resumo.income)}</p>
       </div>
 
       {/* Card Despesas */}
@@ -75,7 +70,7 @@ export function ResumoCards({ resumo }: Props) {
           </div>
         </div>
         <p className="text-sm font-medium text-neutral-500 mb-1">Despesas</p>
-        <p className="text-2xl font-bold text-rose-600">{fmt(resumo.totalDespesas)}</p>
+        <p className="text-2xl font-bold text-rose-600">{fmt(resumo.expense)}</p>
       </div>
 
       {/* Card Saldo */}
@@ -84,13 +79,13 @@ export function ResumoCards({ resumo }: Props) {
           <div
             className={cn(
               'w-10 h-10 rounded-lg flex items-center justify-center',
-              resumo.saldo >= 0 ? 'bg-sky-100' : 'bg-rose-100'
+              resumo.balance >= 0 ? 'bg-sky-100' : 'bg-rose-100'
             )}
           >
             <svg
               className={cn(
                 'w-5 h-5',
-                resumo.saldo >= 0 ? 'text-sky-600' : 'text-rose-600'
+                resumo.balance >= 0 ? 'text-sky-600' : 'text-rose-600'
               )}
               fill="none"
               stroke="currentColor"
@@ -109,10 +104,10 @@ export function ResumoCards({ resumo }: Props) {
         <p
           className={cn(
             'text-2xl font-bold',
-            resumo.saldo >= 0 ? 'text-sky-600' : 'text-rose-600'
+            resumo.balance >= 0 ? 'text-sky-600' : 'text-rose-600'
           )}
         >
-          {fmt(resumo.saldo)}
+          {fmt(resumo.balance)}
         </p>
       </div>
     </div>

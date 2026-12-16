@@ -5,16 +5,13 @@ import { useForm, Resolver, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { InputControlled, SelectControlled, SwitchControlled } from '@/components/ui/controlled';
 import FormActions from '@/app/_components/FormActions';
-import { assinaturasService } from '@/backend/modules/assinaturas';
-import { UnauthorizedError } from '@/backend/shared';
-import { useAuth } from '@/contexts/AuthContext';
+import { createAssinatura, updateAssinatura } from '@/backend/modules/assinaturas/assinaturas.actions';
 import { AssinaturaSchema, type AssinaturaFormValues, assinaturaTipos, assinaturaCategorias } from './formSchema';
 import type { FormAssinaturaProps } from './form.types';
 import BillingDayHint from './BillingDayHint';
 
 export default function FormAssinatura({ assinatura, isEditMode = false }: FormAssinaturaProps) {
   const router = useRouter();
-  const { user } = useAuth();
 
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<AssinaturaFormValues>({
     resolver: zodResolver(AssinaturaSchema) as Resolver<AssinaturaFormValues>,
@@ -42,10 +39,9 @@ export default function FormAssinatura({ assinatura, isEditMode = false }: FormA
 
   const onSubmit = async (data: AssinaturaFormValues) => {
     if (isEditMode && assinatura) {
-      await assinaturasService.update(assinatura.id, data);
+      await updateAssinatura(assinatura.id, data);
     } else {
-      if (!user) throw new UnauthorizedError();
-      await assinaturasService.create({ ...data, userId: user.id });
+      await createAssinatura(data);
     }
     router.push('/assinaturas');
   };

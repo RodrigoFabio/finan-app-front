@@ -5,8 +5,8 @@ import { useParams } from 'next/navigation';
 import { FormLayout } from '@/layouts';
 import { ROUTES } from '@/constants/routes';
 import { FormDespesa } from '../../_components/form';
-import { despesasService } from '@/backend/modules/despesas';
-import type { Despesa } from '@/backend/modules/despesas';
+import { getDespesaById } from '@/backend/modules/despesas/despesas.actions';
+import type { Despesa } from '@/backend/modules/despesas/despesas.types';
 
 export default function EditarDespesaPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,7 +17,7 @@ export default function EditarDespesaPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const data = await despesasService.getById(id);
+        const data = await getDespesaById(id);
         if (data) {
           setDespesa(data);
         } else {

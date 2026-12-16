@@ -1,4 +1,4 @@
-import { Despesa } from '@/backend/modules/despesas';
+import type { Despesa } from '@/backend/modules/despesas/despesas.types';
 import { IconPencil } from '@/components/ui';
 import { cn } from '@/utils/cn';
 

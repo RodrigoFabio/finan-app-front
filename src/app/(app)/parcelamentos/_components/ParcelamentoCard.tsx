@@ -1,4 +1,4 @@
-import { Parcelamento } from '@/backend/modules/parcelamentos';
+import type { Parcelamento } from '@/backend/modules/parcelamentos/parcelamentos.types';
 import { ParcelamentoStatusBadge } from './parcelamento-status-badge';
 import { Button, IconPencil } from '@/components/ui';
 
