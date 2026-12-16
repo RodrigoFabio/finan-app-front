@@ -1,8 +1,9 @@
 // Service do módulo Receitas.
-// Orquestra o repositório e concentrará a regra de negócio.
-// TODO: implementar a regra de negócio. Por ora, apenas delega ao repositório.
+// Receita é uma transação do tipo INCOME: as regras (dono do registro, paginação,
+// categoria compatível com o tipo) ficam em transactionsService.
 
-import { receitasRepository } from './receitas.repository';
+import { TransactionType } from '@/backend/shared/categories';
+import { transactionsService, type TransactionScope } from '@/backend/modules/transactions';
 import type {
   Receita,
   CreateReceitaDto,
@@ -11,24 +12,26 @@ import type {
   PaginatedReceitas,
 } from './receitas.types';
 
+const SCOPE: TransactionScope = { type: TransactionType.INCOME, resource: 'Receita' };
+
 export const receitasService = {
-  async list(query: ListReceitasQuery): Promise<PaginatedReceitas> {
-    return receitasRepository.findMany(query);
+  async list(userId: string, query: ListReceitasQuery = {}): Promise<PaginatedReceitas> {
+    return transactionsService.list(userId, { ...query, type: TransactionType.INCOME });
   },
 
-  async getById(id: string): Promise<Receita | null> {
-    return receitasRepository.findById(id);
+  async getById(userId: string, id: string): Promise<Receita> {
+    return transactionsService.getById(userId, id, SCOPE);
   },
 
-  async create(data: CreateReceitaDto & { userId: string }): Promise<Receita> {
-    return receitasRepository.create(data);
+  async create(userId: string, data: CreateReceitaDto): Promise<Receita> {
+    return transactionsService.create(userId, { ...data, type: TransactionType.INCOME });
   },
 
-  async update(id: string, data: UpdateReceitaDto): Promise<Receita> {
-    return receitasRepository.update(id, data);
+  async update(userId: string, id: string, data: UpdateReceitaDto): Promise<Receita> {
+    return transactionsService.update(userId, id, { ...data, type: TransactionType.INCOME }, SCOPE);
   },
 
-  async remove(id: string): Promise<void> {
-    return receitasRepository.delete(id);
+  async remove(userId: string, id: string): Promise<void> {
+    return transactionsService.remove(userId, id, SCOPE);
   },
 };

@@ -1,6 +1,5 @@
 // Tipos do módulo Receitas (backend)
 // Receita é uma Transaction de entrada (type=2 — TransactionType.INCOME)
-// Espelha src/services/Receitas/receitas.types.ts para manter o mesmo contrato.
 
 export interface Receita {
   id: string;
